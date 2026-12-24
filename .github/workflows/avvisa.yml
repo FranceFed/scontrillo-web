@@ -1,0 +1,16 @@
+name: Dopo la pubblicazione
+# Copiato qui dal repo privato a ogni pubblicazione: le modifiche si fanno lì, in pipeline/avvisa.yml e pipeline/avvisa.mjs.
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: dopo, cancel-in-progress: false }
+jobs:
+  avvisa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 2 }
+      - run: node .github/avvisa.mjs
+        env: { TELEGRAM_TOKEN: '${{ secrets.TELEGRAM_TOKEN }}', TELEGRAM_CANALE: '${{ secrets.TELEGRAM_CANALE }}' }
